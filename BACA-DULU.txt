@@ -1,0 +1,84 @@
+WHERE THE TIDE RETURNS
+Bab 1 • First Landfall  |  Merva  |  Survivor V4
+
+CARA MAIN
+
+Ekstrak ZIP ke satu folder. Gunakan Chrome atau Edge di laptop atau PC
+dengan akselerasi perangkat keras dan WebGL 2.
+Game berbahasa Inggris dan memakai keyboard serta mouse.
+
+Cara yang diuji memakai server lokal. Buka terminal di folder hasil ekstrak.
+Jalankan salah satu perintah ini dengan Python 3.
+
+Windows    py -m http.server 5280 --bind 127.0.0.1
+macOS      python3 -m http.server 5280 --bind 127.0.0.1
+Linux      python3 -m http.server 5280 --bind 127.0.0.1
+
+Buka http://127.0.0.1:5280 di browser pada komputer yang sama. Pilih Play.
+Biarkan terminal terbuka selama bermain. Ctrl+C menghentikan server.
+
+Jika browser mengizinkan, kamu juga bisa mencoba membuka index.html langsung.
+Chromium di mesin uji memblokir akses langsung melalui file://.
+
+LANGKAH AWAL
+
+Cari Nia di dekat badan pesawat, dekati dia lalu tekan E. Kamu bisa memintanya
+mengumpulkan kayu sambil kamu menyisir pantai. Cari kilauan di pasir. Buka tas
+dan klik bahan untuk melacaknya. Cari lahan datar di atas garis pasang untuk
+membangun pondok dan api unggun. Dekati api lalu tekan E untuk memasak.
+
+Pantau jam pasang di kanan atas. Jalur pasir barat terbuka saat air surut.
+Bila jalur terendam, kamu bisa kembali saat surut atau mencari bahan di pantai.
+Perahu bisa mencapai Relay Cay saat pasang maupun surut. Cari menara merah.
+Sesudah membaca catatan ekspedisi pertama, kamu masih bisa pulang ke kemah.
+
+KONTROL
+
+V           Berganti antara kamera mata pemain (FPP) dan orang ketiga (TPP).
+Mouse tengah  Tahan dan geser ke samping di TPP untuk melihat sekeliling.
+             Lepaskan untuk kembali. Pilihan kamera tersimpan di Settings.
+W A S D     Berjalan. Tahan Shift untuk berlari.
+Mouse       Melihat sekeliling. Klik layar untuk mengunci kursor.
+Panah       Alternatif melihat. Bisa juga tahan klik kanan lalu geser.
+E           Interaksi, mengambil benda, naik perahu, mendarat
+B           Tas, melacak bahan, membuat barang dan bangunan
+M           Peta dan petunjuk. Suggested route memulihkan arahan otomatis.
+C           Memberi tugas kepada Nia setelah bertemu
+L           Lampu kepala
+F / R       Makan / minum
+Q           Mengalihkan babi hutan dengan kelapa atau makanan mentah
+Spasi       Mempertahankan diri. Klik kiri juga bisa saat kursor terkunci.
+W S / A D   Di perahu, maju atau mundur / belok
+X           Menghadap haluan
+H           How to play
+K           Simpan cepat
+P / Esc     Jeda atau kembali. Load last save memuat simpanan terakhir.
+
+PINTASAN
+
+Gunakan angka pada baris atas keyboard. Pintasan ini juga bisa diklik
+di panel Inventory. Tombol lama tetap berlaku.
+
+1  Tas dan crafting              5  Minum
+2  Peta                          6  Bertahan
+3  Lampu kepala                  7  Beri tugas kepada Nia
+4  Makan                         8  Simpan cepat
+
+Arahkan kursor ke ikon dalam tas untuk membaca kegunaannya. Klik bahan
+untuk melacaknya. Di panel Crafting, angka di bawah setiap resep menunjukkan
+jumlah bahan yang dibutuhkan. Warna merah berarti persediaan belum cukup.
+Minimap di kiri bawah menampilkan arah pandang dan tujuan berwarna koral.
+
+SIMPANAN DAN PERFORMA
+
+Ada satu slot lokal. Game menyimpan otomatis setiap 30 detik waktu permainan
+dan saat beberapa tindakan penting. K menyimpan langsung. Untuk melanjutkan,
+gunakan browser, profil dan alamat yang sama lalu klik Continue. Menjalankan
+file langsung dan menjalankan server lokal memakai ruang simpan yang berbeda.
+Berkas yang dipindah atau diganti namanya juga bisa memiliki simpanan berbeda.
+Mode privat atau pemblokiran penyimpanan bisa membuat progress hilang setelah
+tab ditutup. New journey meminta konfirmasi sebelum menimpa simpanan.
+
+Settings menyediakan pengukur FPS dan resolusi otomatis. Coba Low bila perlu.
+Bab ini berakhir pada petunjuk pertama. Perbaikan radio dan penyelamatan
+belum tersedia. Versi ini untuk uji coba pribadi.

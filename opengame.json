@@ -1,0 +1,16 @@
+{
+  "$schema": "https://opengame.io/schema/opengame.json",
+  "title": "Where the Tide Returns",
+  "tagline": "auto",
+  "description": "Survive a plane crash with Nia, build a camp and sail across a tropical archipelago. Follow the changing tide to uncover what happened to a missing expedition.",
+  "genre": "auto",
+  "kind": "game",
+  "build": {
+    "command": "npm run build",
+    "output": "dist"
+  },
+  "controls": "auto",
+  "players": {
+    "mode": "single"
+  }
+}

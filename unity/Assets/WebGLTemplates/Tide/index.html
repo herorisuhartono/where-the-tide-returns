@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Where the Tide Returns</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="StreamingAssets/tide.css">
+<style>
+body{margin:0;background:#102b29;color:white}
+#unity-canvas,#boot{width:100vw;height:100vh;position:fixed;inset:0}
+#boot{display:grid;place-items:center;background:#102b29;z-index:100}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" width="1280" height="720" tabindex="-1"></canvas>
+<canvas id="world"></canvas>
+<div id="hud"></div><div id="overlay"></div>
+<div id="boot">Preparing the islands…</div>
+<script src="Build/{{{ LOADER_FILENAME }}}"></script>
+<script type="module">
+const boot=document.querySelector('#boot');
+try {
+  await import('./StreamingAssets/tide.js')
+  await createUnityInstance(document.querySelector('#unity-canvas'),{
+    dataUrl:'Build/{{{ DATA_FILENAME }}}',
+    frameworkUrl:'Build/{{{ FRAMEWORK_FILENAME }}}',
+    codeUrl:'Build/{{{ CODE_FILENAME }}}',
+    streamingAssetsUrl:'StreamingAssets',
+    companyName:'Merva',productName:'Where the Tide Returns',productVersion:'4',devicePixelRatio:1
+  },p=>boot.textContent='Preparing the islands · '+Math.floor(p*100)+'%')
+  boot.remove()
+} catch(e){boot.textContent=String(e);console.error(e)}
+</script>
+</body>
+</html>

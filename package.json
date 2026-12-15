@@ -1,0 +1,28 @@
+{
+  "name": "where-the-tide-returns",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite",
+    "test": "tsx --test tests/*.test.ts",
+    "test:route": "node tests/browser.cjs",
+    "test:release": "node tests/release.cjs",
+    "preview": "vite preview --host 127.0.0.1 --port 5280 --strictPort",
+    "test:layout": "node tests/layout.cjs",
+    "test:icons": "node tests/icons.cjs",
+    "unity:export": "node bridge/export.cjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/three": "0.180.0",
+    "playwright": "1.62.1",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.2.0",
+    "vite-plugin-singlefile": "^2.3.0"
+  }
+}
