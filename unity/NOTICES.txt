@@ -25,3 +25,18 @@ Survivor head mesh adapted from MakeHuman hm08 base.obj, CC0 1.0
 Data Collection AB, Joel Palmius and Jonas Hauquier (2020).
 https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
 https://creativecommons.org/publicdomain/zero/1.0/
+
+V5 survivor and Nia
+Adapted MakeHuman hm08 base, eye mesh and brown eye map, default weights, MPFB game engine weights and adult macro targets. MakeHuman contributors including Data Collection AB, Joel Palmius and Jonas Hauquier. CC0.
+https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data
+https://github.com/makehumancommunity/mpfb2/tree/master/src/mpfb/data
+
+MakeHuman Community CC0 packs
+Mindfront — Aksel skin (skins02)
+CallHarvey3D — Midtoned Female (skins01)
+Elvaerwyn and Joel Palmius — Crude T-shirts (shirts01)
+Cortu Johnstone — Cargo Pants (pants01) and Short Messy Hair (hair01)
+Culturalibre / swift502 — Hair 05 (hair01)
+Toigo / MRT — Ankle Boots Male (shoes01)
+https://static.makehumancommunity.org/assets/assetpacks.html
+https://creativecommons.org/publicdomain/zero/1.0/

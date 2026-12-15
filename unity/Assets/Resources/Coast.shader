@@ -85,7 +85,7 @@ SubShader {
    Light sun=GetMainLight(TransformWorldToShadowCoord(i.world));
    half3 color=i.color;
    float damp=0;
-   if(_Kind==1) color*=leaf(i).rgb;
+   if(_Kind==1 || _Kind==6) color*=leaf(i).rgb;
    if(_Kind==3 || _Kind==5){
      float2 p=i.local.xy+i.local.z*float2(.32,.83);
      if(_Kind==3) {
@@ -171,7 +171,7 @@ SubShader {
 #endif
    return o;
  }
- half4 shadow(Pixel i):SV_Target { if(_Kind==1)leaf(i);return 0; }
+ half4 shadow(Pixel i):SV_Target { if(_Kind==1 || _Kind==6)leaf(i);return 0; }
  ENDHLSL
  }
 }

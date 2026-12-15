@@ -36,8 +36,6 @@ const shots = process.env.SHOTS === '1'
   const dir = '/tmp/footage'
   fs.mkdirSync(dir, { recursive: true })
   const p = await b.newPage({ viewport: { width: 1280, height: 720 } })
-  // The route injects synthetic mouse deltas, so disable asynchronous pointer recentering.
-  await p.addInitScript(() => { HTMLCanvasElement.prototype.requestPointerLock = async () => {} })
   const errs = []
   p.on('console', (m) => {
     if (m.type() === 'error') {

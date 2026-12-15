@@ -179,7 +179,7 @@ export function panel(g: Sim, name: string, prefs: Prefs, saved: boolean, tracki
   if (name === 'credits')
     return section(
       'Credits',
-      '<h3>Where the Tide Returns</h3><p>Created by Merva</p><p>Procedural islands, scenery, characters and soundscape. The distress clue has an original radio signal with a readable transcript.</p>' +
+      '<h3>Where the Tide Returns</h3><p>Created by Merva</p><p>Procedural islands and original soundscape. Survivor and Nia models adapted from MakeHuman assets. The distress clue has an original radio signal with a readable transcript.</p>' +
         stack(primary('back', 'Back')),
     )
   if (name === 'new')

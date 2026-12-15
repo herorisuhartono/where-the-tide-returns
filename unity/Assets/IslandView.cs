@@ -19,7 +19,9 @@ public sealed class IslandView : MonoBehaviour
     int[] kinds;
     float[] frame, first, third;
     bool behind;
-    int previewWeather; // Editor only: baked, clear, monsoon, night.
+#if UNITY_EDITOR
+    int previewWeather;
+#endif
     Material sky;
     readonly List<Batch> forest = new List<Batch>();
     sealed class Batch {
@@ -35,23 +37,52 @@ public sealed class IslandView : MonoBehaviour
     static Quaternion Rotation(BinaryReader r) => new Quaternion(r.ReadSingle(),r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
     void Load(BinaryReader r)
     {
-        if(r.ReadInt32()!=4404)throw new InvalidDataException("Wrong island version");
+        if(r.ReadInt32()!=5505)throw new InvalidDataException("Wrong island version");
         int count=r.ReadInt32();
+        var jointSlots=new int[count][];
+        var costume=new Material[count];
+        var maps=new Dictionary<string,Texture2D>();
         meshes=new Mesh[count];kinds=new int[count];
         for (int i=0;i<count;i++) {
             kinds[i]=r.ReadInt32();
+            Matrix4x4[] bind=null;
+            if(kinds[i]==6) {
+                var name=System.Text.Encoding.ASCII.GetString(r.ReadBytes(r.ReadInt32()));
+                int joints=r.ReadInt32();
+                jointSlots[i]=new int[joints];bind=new Matrix4x4[joints];
+                for(int j=0;j<joints;j++){
+                    jointSlots[i][j]=r.ReadInt32();
+                    bind[j]=Matrix4x4.Translate(Vector(r));
+                }
+                costume[i]=new Material(surfaces[5]);
+                if(name.Length>0){
+                    if(!maps.TryGetValue(name,out var texture)){
+                        texture=new Texture2D(2,2,TextureFormat.RGBA32,true);
+                        texture.LoadImage(Resources.Load<TextAsset>("Skin_"+name).bytes,true);
+                        maps.Add(name,texture);
+                    }
+                    costume[i].SetTexture("_Leaf",texture);
+                    costume[i].SetFloat("_Kind",6);
+                }
+            }
             int n=r.ReadInt32(), indexCount=r.ReadInt32();
+            var weights=bind==null?null:new BoneWeight[n];
             var vertices=new Vector3[n];var normals=new Vector3[n];var uv=new Vector2[n];var colors=new Color32[n];
             for(int j=0;j<n;j++){
                 vertices[j]=Vector(r);normals[j]=Vector(r);
                 uv[j]=new Vector2(r.ReadSingle(),r.ReadSingle());
                 colors[j]=new Color32(r.ReadByte(),r.ReadByte(),r.ReadByte(),r.ReadByte());
+                if(weights!=null)weights[j]=new BoneWeight{
+                    boneIndex0=r.ReadByte(),boneIndex1=r.ReadByte(),boneIndex2=r.ReadByte(),boneIndex3=r.ReadByte(),
+                    weight0=r.ReadSingle(),weight1=r.ReadSingle(),weight2=r.ReadSingle(),weight3=r.ReadSingle()
+                };
             }
             var indices=new int[indexCount];
             for(int j=0;j<indexCount;j++)indices[j]=r.ReadInt32();
             var m=meshes[i]=new Mesh { name="Island "+i, indexFormat=n>65535?IndexFormat.UInt32:IndexFormat.UInt16 };
             m.vertices=vertices;m.normals=normals;m.uv=uv;m.colors32=colors;m.triangles=indices;
-            m.RecalculateBounds();m.UploadMeshData(true);
+            if(bind!=null){m.bindposes=bind;m.boneWeights=weights;}
+            m.RecalculateBounds();m.UploadMeshData(bind==null);
         }
         parts=new Transform[r.ReadInt32()];
         for(int i=0;i<parts.Length;i++){
@@ -59,6 +90,22 @@ public sealed class IslandView : MonoBehaviour
             var go=new GameObject("Draw "+i);
             parts[i]=go.transform;
             go.transform.SetParent(transform,false);
+            if(id<0){
+                int parent=r.ReadInt32();
+                if(parent>=0)go.transform.SetParent(parts[parent],false);
+                go.name=System.Text.Encoding.ASCII.GetString(r.ReadBytes(r.ReadInt32()));
+                continue;
+            }
+            if(kinds[id]==6){
+                var skin=go.AddComponent<SkinnedMeshRenderer>();
+                skin.sharedMesh=meshes[id];
+                skin.sharedMaterial=costume[id];
+                skin.bones=System.Array.ConvertAll(jointSlots[id],j=>parts[j]);
+                skin.rootBone=skin.bones[0];
+                skin.quality=SkinQuality.Bone4;
+                skin.localBounds=new Bounds(Vector3.up,Vector3.one*3);
+                continue;
+            }
             go.AddComponent<MeshFilter>().sharedMesh=meshes[id];
             var render=go.AddComponent<MeshRenderer>();
             render.sharedMaterial=surfaces[kinds[id]];
@@ -125,7 +172,21 @@ public sealed class IslandView : MonoBehaviour
         }
         sky=new Material(Resources.Load<Shader>("Monsoon"));
         RenderSettings.skybox=sky;
-        using(var r=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Atoll").bytes)))Load(r);
+        var catalog = Resources.Load<TextAsset>("Atoll");
+        byte[] data;
+        if (catalog != null) data = catalog.bytes;
+        else {
+            var firstPart = Resources.Load<TextAsset>("Atoll_0");
+            var lastPart = Resources.Load<TextAsset>("Atoll_1");
+            if (firstPart == null || lastPart == null)
+                throw new InvalidDataException("Both V5 island catalog files are required.");
+            var a = firstPart.bytes;
+            var b = lastPart.bytes;
+            data = new byte[a.Length + b.Length];
+            System.Buffer.BlockCopy(a, 0, data, 0, a.Length);
+            System.Buffer.BlockCopy(b, 0, data, a.Length, b.Length);
+        }
+        using(var r=new BinaryReader(new MemoryStream(data,false)))Load(r);
         rain=new GameObject("Rain").AddComponent<ParticleSystem>();
         rain.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
         var main=rain.main;main.startLifetime=1.25f;main.startSize=.024f;main.startSpeed=18;main.maxParticles=2500;

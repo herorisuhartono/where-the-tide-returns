@@ -83,11 +83,22 @@ const plugin = {
       poses.push(Buffer.from(floats.buffer))
     }
     assert.notDeepEqual(...poses)
-    fs.writeFileSync(assets + 'Resources/Atoll.bytes', Buffer.concat([...parts, ...poses]))
+    const catalog = Buffer.concat([...parts, ...poses])
+    assert.ok(catalog.length > 8_000_000 && catalog.length <= 16_000_000)
+    fs.writeFileSync(assets + 'Resources/Atoll_0.bytes', catalog.subarray(0, 8_000_000))
+    fs.writeFileSync(assets + 'Resources/Atoll_1.bytes', catalog.subarray(8_000_000))
+    fs.rmSync(assets + 'Resources/Atoll.bytes', { force: true })
     fs.writeFileSync(assets + 'Resources/Leaves.bytes', Buffer.from(leaves, 'base64'))
     const bathymetry = Buffer.from(depth, 'base64')
     assert.equal(bathymetry.length, 512 * 512)
     fs.writeFileSync(assets + 'Resources/CoastDepth.bytes', bathymetry)
+    for (const filename of fs.readdirSync('src/cast')) {
+      if (/\.(jpg|png)$/.test(filename))
+        fs.copyFileSync(
+          'src/cast/' + filename,
+          assets + 'Resources/Skin_' + filename.split('.')[0] + '.bytes',
+        )
+    }
     // Smoke-test the actual generated JS and camera data without a THREE context.
     await p.route('**/native.html', (r) =>
       r.fulfill({

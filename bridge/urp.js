@@ -31,6 +31,11 @@ function shown(o) {
 function catalog(scene) {
   const dynamic = [],
     batches = []
+  // First slots are bone world transforms in parent-first order. The render
+  // slots reference them so each of the character's materials shares a skeleton.
+  scene.traverse((o) => {
+    if (o.isBone) dynamic.push({ o })
+  })
   scene.traverse((o) => {
     if (!o.isMesh || o.material.transparent || o.renderOrder === 200) return
     if (o.isInstancedMesh && o.count !== 44) batches.push(o)
@@ -95,25 +100,43 @@ function bake({ dynamic, batches }) {
   const byte = (n) => w.setUint8(ptr++, Math.round(255 * Math.max(0, Math.min(n, 1))))
   const geos = new Map()
   for (const { o } of [...dynamic, ...batches.map((o) => ({ o }))])
-    if (!geos.has(o.geometry)) geos.set(o.geometry, { id: geos.size, o })
-  int(4404)
+    if (!o.isBone && !geos.has(o.geometry)) geos.set(o.geometry, { id: geos.size, o })
+  int(5505)
   int(geos.size)
   let leaves
   for (const [geo, { o }] of geos) {
     const { position: p, normal: n, color: c, uv: u } = geo.attributes
-    const kind = o.material.map
-      ? 1
-      : o.renderOrder === 90
-        ? 2
-        : o.receiveShadow && o.parent.isScene
-          ? 3
-          : o.isInstancedMesh && o.count === 44
-            ? 4
-            : o.material.isMeshStandardMaterial
-              ? 5
-              : 0
+    const kind = o.isSkinnedMesh
+      ? 6
+      : o.material.map
+        ? 1
+        : o.renderOrder === 90
+          ? 2
+          : o.receiveShadow && o.parent.isScene
+            ? 3
+            : o.isInstancedMesh && o.count === 44
+              ? 4
+              : o.material.isMeshStandardMaterial
+                ? 5
+                : 0
     if (kind === 1) leaves = o.material.map.image.toDataURL().split(',')[1]
     int(kind)
+    if (kind === 6) {
+      const tex = o.material.map?.name || ''
+      int(tex.length)
+      for (const c of tex) w.setUint8(ptr++, c.charCodeAt(0))
+      int(o.skeleton.bones.length)
+      o.skeleton.bones.forEach((bone, i) => {
+        const slot = dynamic.findIndex((d) => d.o === bone)
+        if (slot < 0) throw Error('Missing joint')
+        int(slot)
+        // Bind bones are in model coordinates with identity rest rotations.
+        const v = o.skeleton.boneInverses[i].elements
+        float(v[12])
+        float(v[13])
+        float(-v[14])
+      })
+    }
     const ids = geo.index?.array || Uint32Array.from({ length: p.count }, (_, i) => i)
     const map = new Map()
     for (const i of ids) if (!map.has(i)) map.set(i, map.size)
@@ -127,12 +150,16 @@ function bake({ dynamic, batches }) {
       float(n?.getY(i) ?? 1)
       float(-(n?.getZ(i) ?? 0))
       float(u?.getX(i) ?? 0)
-      float(1 - (u?.getY(i) ?? 0))
+      float(kind === 6 ? u.getY(i) : 1 - (u?.getY(i) ?? 0))
       const col = o.material.color
       byte(c?.getX(i) ?? col?.r ?? 1)
       byte(c?.getY(i) ?? col?.g ?? 1)
       byte(c?.getZ(i) ?? col?.b ?? 1)
       byte(1)
+      if (kind === 6) {
+        for (let k = 0; k < 4; k++) w.setUint8(ptr++, geo.attributes.skinIndex.getComponent(i, k))
+        for (let k = 0; k < 4; k++) float(geo.attributes.skinWeight.getComponent(i, k))
+      }
     }
     for (let k = 0; k < ids.length; k += 3) {
       int(map.get(ids[k]))
@@ -141,7 +168,16 @@ function bake({ dynamic, batches }) {
     }
   }
   int(dynamic.length)
-  for (const { o } of dynamic) int(geos.get(o.geometry).id)
+  for (const { o } of dynamic) {
+    if (!o.isBone) {
+      int(geos.get(o.geometry).id)
+      continue
+    }
+    int(-1)
+    int(dynamic.findIndex((d) => d.o === o.parent))
+    int(o.name.length)
+    for (const c of o.name) w.setUint8(ptr++, c.charCodeAt(0))
+  }
   int(batches.length)
   for (const o of batches) {
     int(geos.get(o.geometry).id)

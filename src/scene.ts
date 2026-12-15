@@ -6,7 +6,8 @@ import { flora } from './flora'
 import { ground } from './ground'
 import { boat, shelter, plane, station as outpost, wreck } from './props'
 import { detail } from './details'
-import { niaModel, boar } from './actors'
+import { survivor } from './survivor'
+import { boar } from './actors'
 import { Sim, targets, home, crash, shoal, station, spring } from './sim'
 import { height, dist, Point, clamp } from './world'
 export function sceneView(g: Sim, canvas: HTMLCanvasElement) {
@@ -20,12 +21,12 @@ export function sceneView(g: Sim, canvas: HTMLCanvasElement) {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   scene.add(camera)
-  const hero = niaModel(true),
+  const hero = survivor(true),
     tool = new T.Group()
   scene.add(hero.root)
   hero.wrist.add(tool)
-  tool.position.set(0, -0.297, 0.012)
-  tool.rotation.x = 1.54
+  tool.position.set(-0.044, -0.054, 0.079)
+  tool.rotation.x = 0.85
   const showHands = hands(camera, tool)
   let third = false,
     boom = 4
@@ -73,7 +74,7 @@ export function sceneView(g: Sim, canvas: HTMLCanvasElement) {
   place(plane(), crash, 0.56, -0.32)
   place(wreck(), shoal, 1.53)
   place(outpost(), station, 2.84)
-  const partner = niaModel(),
+  const partner = survivor(),
     beast = boar(),
     canoe = boat(),
     lean = shelter(false),
@@ -241,9 +242,14 @@ export function sceneView(g: Sim, canvas: HTMLCanvasElement) {
         hero.root.visible = true
         hero.root.position.set(px, boat ? y + 0.005 : foot, pz)
         hero.root.rotation.y = Math.PI - facing
-        hero.animate(t, boat ? 0 : g.walking ? 2.45 : 0, boat ? 'sit' : 'idle')
+        hero.animate(
+          t,
+          boat ? 0 : g.walking ? 2.45 : 0,
+          boat ? 'sit' : 'idle',
+          boat ? 0 : g.attack,
+          !boat && !!s.inv.tool,
+        )
         tool.visible = !!s.inv.tool && !boat
-        if (!boat && g.attack > 0) hero.wrist.rotation.x -= 1.32 * Math.sin((Math.PI * g.attack) / 0.55)
       }
     }
     if (intro) {

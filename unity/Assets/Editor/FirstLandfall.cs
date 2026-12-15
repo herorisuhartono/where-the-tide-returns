@@ -13,21 +13,17 @@ public static class FirstLandfall
     [MenuItem("Tide/Prepare URP scene")]
     public static void Prepare()
     {
-        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-        PrepareScene();
+        if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) Setup();
     }
-
-    // Unity Build Automation invokes this hook before exporting the Web player.
     public static void PrepareForCloudBuild()
     {
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL)
-            throw new System.InvalidOperationException("The Tide QA target must use Web.");
-        PrepareScene();
+            throw new System.InvalidOperationException("Configure Unity Build Automation for Web.");
+        Setup();
         if (!File.Exists(PathName) || PlayerSettings.WebGL.template != "PROJECT:Tide")
-            throw new System.InvalidOperationException("The Tide scene or Web template was not prepared.");
+            throw new System.InvalidOperationException("Tide scene or Web template was not configured.");
     }
-
-    private static void PrepareScene()
+    static void Setup()
     {
         var data = AssetDatabase.LoadAssetAtPath<UniversalRendererData>("Assets/Forward.asset");
         if (!data) {
@@ -44,20 +40,18 @@ public static class FirstLandfall
         GraphicsSettings.defaultRenderPipeline = pipeline;
         QualitySettings.renderPipeline = pipeline;
         // Instanced foliage materials are created at runtime and absent from the saved scene.
-        var graphicsAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset");
-        if (graphicsAssets.Length > 0) {
-            var graphics = new SerializedObject(graphicsAssets[0]);
-            var instancing = graphics.FindProperty("m_InstancingStripping");
-            if (instancing != null) {
-                instancing.intValue = 2; // Keep All
-                graphics.ApplyModifiedPropertiesWithoutUndo();
-            }
+        var graphics = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/GraphicsSettings.asset")[0]);
+        var instancing = graphics.FindProperty("m_InstancingStripping");
+        if (instancing != null) {
+            instancing.intValue = 2; // Keep All
+            graphics.ApplyModifiedPropertiesWithoutUndo();
         }
         PlayerSettings.colorSpace = ColorSpace.Linear;
         PlayerSettings.WebGL.template = "PROJECT:Tide";
         PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
         PlayerSettings.productName = "Where the Tide Returns";
         PlayerSettings.companyName = "Merva";
+        PlayerSettings.bundleVersion = "5";
         if (!File.Exists(PathName)) {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             new GameObject("First Landfall").AddComponent<IslandView>();
